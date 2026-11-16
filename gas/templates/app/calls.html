@@ -1,0 +1,24 @@
+{% extends 'components/layout.html' %}
+{% load tz %}
+{% block title %}Звонки{% endblock %}
+{% block main %}
+<h1 class="title">Звонки</h1>
+<p class="mb-4">Время указано по Москве.</p>
+{% timezone 'Europe/Moscow' %}
+    {% for title, calls in groups.items %}
+        <section class="box">
+            <h2 class="title is-5">{{ title }} ({{ calls|length }})</h2>
+            {% for call in calls %}
+                <article class="mb-4">
+                    <p><strong>{{ call.next_call_at|date:'d.m.Y H:i' }}</strong> · <a href="{% url 'object-detail' call.object_id %}#calls">{{ call.object.get_full_address }}</a></p>
+                    {% if call.contact %}
+                        <p>{{ call.contact }}{% if call.contact.phone_number_1 %} · {{ call.contact.phone_number_1 }}{% endif %}{% if call.contact.phone_number_2 %} · {{ call.contact.phone_number_2 }}{% endif %}{% if call.contact.phone_number_3 %} · {{ call.contact.phone_number_3 }}{% endif %}</p>
+                    {% else %}<p>Контакт удалён</p>{% endif %}
+                    <p>Последний результат: {{ call.get_outcome_display }}</p>
+                    {% if call.note %}<p>{{ call.note|linebreaksbr }}</p>{% endif %}
+                </article>
+            {% empty %}<p>Нет запланированных звонков.</p>{% endfor %}
+        </section>
+    {% endfor %}
+{% endtimezone %}
+{% endblock %}

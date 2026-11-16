@@ -26,6 +26,11 @@
                     {{ visit_type_form.visit_type.errors }}
                     <button class="button is-fullwidth mt-2 is-primary" type="submit">Сохранить тип обращения</button>
                 </form>
+                <form class="mb-5" id="gas-status" action="{% url 'object-gas-status' object.pk %}" method="post">
+                    {% csrf_token %}
+                    <label class="checkbox"><input type="checkbox" name="gas_disconnected"{% if object.gas_disconnected %} checked{% endif %}> Газ физически отключён</label>
+                    <button class="button is-fullwidth mt-2" type="submit">Сохранить отметку</button>
+                </form>
                 <p class="title is-5 ">Примечание</p>
                 <form action="/objects/{{object.id}}/edit_comment" method="post">
                     {% csrf_token %}
@@ -116,6 +121,7 @@
             </div> {% endcomment %}
         </div>
     </div>
+    {% include 'app/object/calls.html' %}
     <div class="columns">
         <div class="column">
             <div class="box">

@@ -14,6 +14,7 @@ from django.conf import settings
 from django.http import HttpResponse, Http404, FileResponse
 from django.core.exceptions import ValidationError
 from .forms import ActEditForm, ObjectVisitTypeForm
+from .calls import ObjectCallForm
 from .act_documents import document_path, initials, prepare_revision, store_revision
 
 
@@ -244,7 +245,9 @@ class ObjectIdView(LoginRequiredMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['visit_type_form'] = ObjectVisitTypeForm(instance=self.object)
+        context.setdefault('visit_type_form', ObjectVisitTypeForm(instance=self.object))
+        context.setdefault('call_form', ObjectCallForm(self.object))
+        context['call_history'] = self.object.calls.select_related('contact', 'author')
         return context
 
 
@@ -256,7 +259,10 @@ class ObjectVisitTypeView(LoginRequiredMixin, View):
         obj = get_object_or_404(Object, pk=id)
         form = ObjectVisitTypeForm(request.POST, instance=obj)
         if not form.is_valid():
-            return render(request, 'app/object/id.html', {'object': obj, 'visit_type_form': form})
+            view = ObjectIdView()
+            view.setup(request, id=id)
+            view.object = obj
+            return view.render_to_response(view.get_context_data(visit_type_form=form))
         obj.visit_type = form.cleaned_data['visit_type']
         obj.save(update_fields=['visit_type'])
         return redirect(f'/objects/{obj.pk}')

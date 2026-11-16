@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 import datetime
 import uuid
@@ -21,6 +22,7 @@ class Object(models.Model):
         RENEWAL = 'renewal', 'Продление'
         NEW_OWNER = 'new_owner', 'Новый собственник'
 
+    gas_disconnected = models.BooleanField(default=False, verbose_name="Газ отключён")
     visit_type = models.CharField(max_length=16, choices=VisitType.choices, blank=True, default='', verbose_name='Тип обращения')
     type_of_building = models.CharField(max_length=255, verbose_name="Тип домовладения", choices=TYPE_OF_BUILDING__CHOICES)
     region = models.CharField(max_length=255, verbose_name="Область")
@@ -69,6 +71,26 @@ class Client(models.Model):
 
     def __str__(self): # new
         return f'{self.firstname} {self.lastname} {self.middlename} № {self.pk}'
+
+
+class ObjectCall(models.Model):
+    class Outcome(models.TextChoices):
+        REACHED = 'reached', 'Дозвонились'
+        NO_ANSWER = 'no_answer', 'Недозвон'
+        CALLBACK = 'callback', 'Перезвонят'
+        REFUSED = 'refused', 'Отказались'
+
+    object = models.ForeignKey(Object, on_delete=models.CASCADE, related_name='calls')
+    contact = models.ForeignKey(Client, on_delete=models.SET_NULL, null=True, verbose_name='Контакт')
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    outcome = models.CharField(max_length=10, choices=Outcome.choices, verbose_name='Результат')
+    note = models.TextField(max_length=2000, blank=True, verbose_name='Комментарий')
+    next_call_at = models.DateTimeField(null=True, blank=True, verbose_name='Следующий звонок')
+
+    class Meta:
+        ordering = ['-created_at', '-pk']
+        indexes = [models.Index(fields=['object', '-created_at', '-id'], name='gas_call_object_latest')]
 
 
 class Passport(models.Model):

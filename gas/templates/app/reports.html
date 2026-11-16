@@ -1,0 +1,28 @@
+{% extends 'components/layout.html' %}
+{% block title %}Отчёты{% endblock %}
+{% block main %}
+<h1 class="title">Отчёты</h1>
+<section class="box">
+    <h2 class="title is-5">Сводка по домам</h2>
+    <p class="mb-4">Состояние договоров и результаты последних звонков по каждому дому.</p>
+    <form action="{% url 'reports' %}" method="get" class="buttons">
+        <button class="button is-primary" type="submit" name="show" value="1">Сформировать отчёт</button>
+        {% if report_date %}<a class="button" href="{% url 'reports' %}?xlsx=1">Скачать Excel</a>{% endif %}
+    </form>
+    {% if report_date %}
+        <p class="mb-2">На {{ report_date|date:'d.m.Y' }}. Один последний договор на объект.</p>
+        <p class="mb-4">Колонки могут пересекаться: например, действующий договор может одновременно учитываться в «Подходящий» и «Недозвон».</p>
+        <div class="table-scroll" role="region" aria-label="Отчёт по домам — таблица с прокруткой" tabindex="0">
+            <table class="table is-fullwidth is-striped">
+                <thead><tr>{% for title in headers %}<th scope="col">{{ title }}</th>{% endfor %}</tr></thead>
+                <tbody>
+                    {% for address, total, active, refused, no_answer, callback, disconnected, upcoming, overdue in rows %}
+                        <tr><th scope="row">{{ address }}</th><td>{{ total }}</td><td>{{ active }}</td><td>{{ refused }}</td><td>{{ no_answer }}</td><td>{{ callback }}</td><td>{{ disconnected }}</td><td>{{ upcoming }}</td><td>{{ overdue }}</td></tr>
+                    {% empty %}<tr><td colspan="9">Нет объектов с договорами.</td></tr>{% endfor %}
+                </tbody>
+                <tfoot><tr>{% for value in total %}{% if forloop.first %}<th scope="row">{{ value }}</th>{% else %}<td><strong>{{ value }}</strong></td>{% endif %}{% endfor %}</tr></tfoot>
+            </table>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
