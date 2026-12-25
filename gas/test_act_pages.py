@@ -33,6 +33,14 @@ class ActPagesTests(TestCase):
                 self.assertFalse(set(first.context['object_list']) & set(second.context['object_list']))
                 self.assertIn(query.split('=')[0], second.context['filter_query'])
 
+    def test_object_room_filter_matches_exact_number(self):
+        for room in ('8', '18', '28', '80', '8А'):
+            obj = Object.objects.create(room=room)
+            Client.objects.create(object=obj, lastname='Клиент', firstname='Иван', middlename='Иванович')
+
+        response = self.client.get('/objects/', {'room': '8'})
+        self.assertEqual([obj.room for obj in response.context['object_list']], ['8'])
+
     def test_act_filters_combine_and_dates_are_inclusive(self):
         response = self.client.get('/acts/', {'number': 'Провед', 'object_id': self.obj.pk, 'address': 'Тестовый Примерная', 'master': self.master.pk, 'status': 'posted', 'to_edit': 'on', 'date_from': '2026-10-16', 'date_to': '2026-10-16'})
         self.assertEqual(list(response.context['object_list']), [self.posted])

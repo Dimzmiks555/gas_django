@@ -96,7 +96,7 @@ class ObjectListView(PaginatedListView):
         if house:
             filter_object["house__contains"] = house
         if room:
-            filter_object["room__contains"] = room
+            filter_object["room"] = room
 
 
         # print(last_name)
